@@ -1,0 +1,15 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+const base=process.env.TEST_BASE||'http://127.0.0.1:3000';
+await fs.mkdir('docs/screenshots',{recursive:true});
+for(const [name,width,height] of [['desktop',1440,1000],['tablet',820,1180],['smartphone',390,844]]){
+ const browser=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--disable-gpu','--single-process','--no-zygote','--disable-dev-shm-usage']}:{});
+ try{const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,acceptDownloads:true});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(base,{waitUntil:'networkidle'});await page.screenshot({path:'docs/screenshots/'+name+'-homepage.png',fullPage:true});await page.screenshot({path:'docs/screenshots/'+name+'-hero.png'});
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);assert.equal(await page.title(),'Claire Leader Global Group | Our Home Taste');
+ if(name==='desktop'){await page.getByRole('button',{name:'Add to Quote'}).first().click();await page.getByRole('button',{name:'Add to Quote'}).last().click();await page.getByRole('button',{name:'Increase White Pepper from Penja selected quantity'}).click();assert((await page.locator('.total-main').innerText()).endsWith('$34.00'));await page.locator('#products').scrollIntoViewIfNeeded();await page.screenshot({path:'docs/screenshots/desktop-quote-estimator.png'});await page.reload({waitUntil:'networkidle'});assert((await page.locator('.total-main').innerText()).endsWith('$34.00'));await page.getByRole('button',{name:'Continue to details'}).click();for(const [label,value] of [['Full name','Demo Customer'],['Email address','demo@example.com'],['Street address','100 Example Street'],['City','Example City'],['ZIP code','00000']])await page.getByLabel(label).fill(value);await page.getByLabel('State *').selectOption('MD');await page.getByRole('checkbox').check();const promise=page.waitForEvent('download',{timeout:30000});await page.getByRole('button',{name:'Generate & Download PDF Quote'}).click();const download=await promise;await download.saveAs('docs/browser-generated-quote.pdf');assert(await page.getByText('Quotation created').isVisible());console.log('PASS: browser quote download, totals and refresh persistence:',download.suggestedFilename());}
+ if(name==='smartphone'){await page.getByRole('button',{name:'Open menu'}).click();assert(await page.getByRole('navigation',{name:'Mobile navigation'}).isVisible());await page.getByRole('button',{name:'Close menu'}).click();await page.getByRole('button',{name:'Add to Quote'}).first().click();assert(await page.getByRole('link',{name:/View quote/}).isVisible());console.log('PASS: mobile menu and floating quote');}
+ assert.deepEqual(errors,[]);console.log('PASS:',name,width+'×'+height,'no horizontal overflow or browser runtime errors');
+ }finally{await browser.close();}
+}

@@ -1,0 +1,38 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> claire-leader-storefront@1.1.0 build
+> next build
+
+   ▲ Next.js 15.5.31
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 18.1s
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/6) ...
+   Generating static pages (1/6) 
+   Generating static pages (2/6) 
+   Generating static pages (4/6) 
+ ✓ Generating static pages (6/6)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                 Size  First Load JS
+┌ ƒ /                                    15.2 kB         118 kB
+├ ○ /_not-found                            993 B         104 kB
+├ ƒ /api/health                            138 B         103 kB
+├ ƒ /api/products                          138 B         103 kB
+├ ƒ /api/quotations                        138 B         103 kB
+├ ƒ /api/quotations/[reference]/pdf        138 B         103 kB
+├ ○ /icon.svg                                0 B            0 B
+├ ○ /robots.txt                            138 B         103 kB
+└ ○ /sitemap.xml                           138 B         103 kB
++ First Load JS shared by all             103 kB
+  ├ chunks/255-29e7def259bfc79a.js       46.5 kB
+  ├ chunks/4bd1b696-c023c6e3521b1417.js  54.2 kB
+  └ other shared chunks (total)          1.92 kB
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

@@ -1,0 +1,6 @@
+
+> claire-leader-storefront@1.1.0 test:http
+> node tests/http.mjs
+
+POST result 201 CLG-2026-000004 DEMO_NOT_SENT
+PASS: health, catalog, create, PDF download, idempotency, conflict, price tampering, cross-origin, missing and invalid token

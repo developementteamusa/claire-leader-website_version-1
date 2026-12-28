@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {writeFileSync} from 'node:fs';
+const base=process.env.TEST_BASE||'http://127.0.0.1:3000';
+const payload={customer:{name:'Demo Customer',email:'demo@example.com'},deliveryAddress:{street:'100 Example St',city:'Example City',state:'MD',zip:'00000'},items:[{productSlug:'penja-white-pepper',variantId:'demo-100g',quantity:2},{productSlug:'chili-pepper-oil',variantId:'demo-150ml',quantity:1}],accepted:true};
+const post=(body,key,origin=base)=>fetch(base+'/api/quotations',{method:'POST',headers:{'content-type':'application/json','idempotency-key':key,origin},body:JSON.stringify(body)});
+const health=await fetch(base+'/api/health');assert.equal(health.status,200);assert.equal((await health.json()).mode,'demo');
+const products=await fetch(base+'/api/products');assert.equal((await products.json()).products.length,2);
+const key=randomUUID(),res=await post(payload,key);const quote=await res.json();console.log('POST result',res.status,quote.reference,quote.customerEmailStatus);assert.equal(res.status,201);assert.equal(quote.customerEmailStatus,'DEMO_NOT_SENT');
+const pdf=await fetch(base+quote.downloadUrl);assert.equal(pdf.status,200);const pdfData=Buffer.from(await pdf.arrayBuffer());assert.equal(pdfData.subarray(0,4).toString(),'%PDF');writeFileSync('docs/api-generated-quote.pdf',pdfData);
+const repeat=await post(payload,key);assert.equal((await repeat.json()).reference,quote.reference);
+assert.equal((await post({...payload,items:[{...payload.items[0],quantity:3}]},key)).status,409);
+assert.equal((await post({...payload,items:[{...payload.items[0],unitPriceCents:1}]},randomUUID())).status,400);
+assert.equal((await post(payload,randomUUID(),'https://example.invalid')).status,403);
+assert.equal((await fetch(base+'/api/quotations/'+quote.reference+'/pdf')).status,404);
+assert.equal((await fetch(base+quote.downloadUrl+'x')).status,404);
+console.log('PASS: health, catalog, create, PDF download, idempotency, conflict, price tampering, cross-origin, missing and invalid token');

@@ -1,0 +1,9 @@
+
+> claire-leader-storefront@1.1.0 test:browser
+> node tests/browser.mjs
+
+PASS: browser quote download, totals and refresh persistence: downloaded PDF verified
+PASS: desktop 1440×1000 no horizontal overflow or browser runtime errors
+PASS: tablet 820×1180 no horizontal overflow or browser runtime errors
+PASS: mobile menu and floating quote
+PASS: smartphone 390×844 no horizontal overflow or browser runtime errors

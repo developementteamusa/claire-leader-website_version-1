@@ -1,0 +1,21 @@
+
+> claire-leader-storefront@1.1.0 test
+> node --test tests/*.test.js
+
+✔ server reprices two items from trusted catalog (2.19959ms)
+✔ production rejects unapproved demo products (0.477999ms)
+✔ duplicate and unavailable selections rejected (0.435576ms)
+✔ schema rejects client prices, invalid quantities, injected objects and spam (8.489483ms)
+✔ PDF authorization is scoped, signed and expires (2.050829ms)
+✔ request payload hash changes with quantity (0.980103ms)
+✔ zelle demonstration QR decodes to safe plain text (113.277392ms)
+✔ cashapp demonstration QR decodes to safe plain text (47.220367ms)
+✔ PDF generation returns a complete PDF (162.775637ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1000.948092

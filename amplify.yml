@@ -1,0 +1,20 @@
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - nvm use 22
+        - npm ci
+    build:
+      commands:
+        - printf 'APP_MODE=production\n' > .env.production
+        - env | grep -E '^(BUSINESS_SECRET_ARN|AWS_REGION|NEXT_PUBLIC_SITE_URL|TRUST_PROXY)=' >> .env.production || true
+        - npm run build
+  artifacts:
+    baseDirectory: .next
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - node_modules/**/*
+      - .next/cache/**/*
