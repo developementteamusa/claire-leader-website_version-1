@@ -19,3 +19,19 @@ test('PDF authorization is scoped, signed and expires',()=>{const key=randomUUID
 test('request payload hash changes with quantity',()=>assert.notEqual(requestHash(payload),requestHash({...payload,items:[{...items[0],quantity:4}]})));
 for(const [name,text] of [['zelle','DEMO ONLY - ZELLE PAYMENT NOT CONFIGURED - DO NOT SEND MONEY'],['cashapp','DEMO ONLY - CASH APP PAYMENT NOT CONFIGURED - DO NOT SEND MONEY']])test(name+' demonstration QR decodes to safe plain text',()=>{const png=PNG.sync.read(readFileSync('public/images/payment/'+name+'-demo-qr.png'));assert.equal(jsQR(new Uint8ClampedArray(png.data),png.width,png.height).data,text);});
 test('PDF generation returns a complete PDF',async()=>{const priced=priceItems(items,demoProducts,true),pdf=await generatePdf({...payload,items:priced,...calculateTotals(priced),createdAt:new Date(),demo:true,reference:'CLG-2026-000001',business:{}},{demoQr:true});assert.equal(pdf.subarray(0,4).toString(),'%PDF');assert(pdf.length>5000);assert(pdf.toString('latin1').includes('%%EOF'));});
+
+test('production quotation only embeds sample QR images with explicit preview opt-in',async()=>{
+ const priced=priceItems(items,demoProducts,true);
+ const q={...payload,items:priced,...calculateTotals(priced),createdAt:new Date(),demo:false,reference:'CLG-2026-000002',business:{}};
+ const imageCount=pdf=>(pdf.toString('latin1').match(/\/Subtype \/Image\b/g)||[]).length;
+ assert.equal(imageCount(await generatePdf(q,{demoQr:true})),0);
+ assert.equal(imageCount(await generatePdf(q,{samplePaymentQr:false})),0);
+ assert(imageCount(await generatePdf(q,{samplePaymentQr:true}))>=2);
+ // A configured official card must take precedence; a missing second method must not receive a sample.
+ const png=readFileSync('public/images/payment/zelle-demo-qr.png');
+ const official={zelle:{recipient:'Synthetic test fixture only',buffer:png}};
+ const officialOnly=await generatePdf(q,{officialQr:official});
+ const officialWithPreview=await generatePdf(q,{officialQr:official,samplePaymentQr:true});
+ assert(imageCount(officialOnly)>0);
+ assert.equal(imageCount(officialWithPreview),imageCount(officialOnly));
+});
